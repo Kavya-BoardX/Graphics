@@ -4,13 +4,13 @@ import chaosImg from "@/assets/chaos-data.jpg";
 import engineImg from "@/assets/intelligence-engine.jpg";
 import boardroomImg from "@/assets/boardroom.jpg";
 
-// Scene timing (seconds from start)
+// Scene timing (seconds from start) — non-overlapping
 const SCENE_DURATIONS = {
   chaos: { start: 0, end: 8 },
-  engine: { start: 7, end: 16 },
-  structuring: { start: 15, end: 26 },
-  boardroom: { start: 25, end: 34 },
-  final: { start: 33, end: 44 },
+  engine: { start: 8, end: 16 },
+  structuring: { start: 16, end: 26 },
+  boardroom: { start: 26, end: 34 },
+  final: { start: 34, end: 44 },
 };
 
 const useAnimationTimer = (totalDuration: number) => {
