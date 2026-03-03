@@ -13,6 +13,10 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        display: ['Space Grotesk', 'sans-serif'],
+        body: ['Inter', 'sans-serif'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -65,25 +69,64 @@ export default {
       },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+        "float": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-20px)" },
+        },
+        "float-slow": {
+          "0%, 100%": { transform: "translateY(0) rotate(0deg)" },
+          "50%": { transform: "translateY(-30px) rotate(2deg)" },
+        },
+        "pulse-glow": {
+          "0%, 100%": { opacity: "0.4" },
+          "50%": { opacity: "1" },
+        },
+        "drift-down": {
+          "0%": { transform: "translateY(-100px) rotate(-5deg)", opacity: "0" },
+          "50%": { opacity: "0.6" },
+          "100%": { transform: "translateY(100vh) rotate(5deg)", opacity: "0" },
+        },
+        "beam-up": {
+          "0%": { height: "0", opacity: "0" },
+          "100%": { height: "100%", opacity: "1" },
+        },
+        "ring-expand": {
+          "0%": { transform: "scale(0)", opacity: "0" },
+          "50%": { opacity: "1" },
+          "100%": { transform: "scale(1)", opacity: "0.6" },
+        },
+        "fade-in-up": {
+          "0%": { opacity: "0", transform: "translateY(40px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        "spin-slow": {
+          "0%": { transform: "rotateY(0deg)" },
+          "100%": { transform: "rotateY(360deg)" },
+        },
+        "meter-fill": {
+          "0%": { strokeDashoffset: "283" },
+          "100%": { strokeDashoffset: "17" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "float": "float 6s ease-in-out infinite",
+        "float-slow": "float-slow 8s ease-in-out infinite",
+        "pulse-glow": "pulse-glow 3s ease-in-out infinite",
+        "drift-down": "drift-down 8s linear infinite",
+        "beam-up": "beam-up 2s ease-out forwards",
+        "ring-expand": "ring-expand 2s ease-out forwards",
+        "fade-in-up": "fade-in-up 0.8s ease-out forwards",
+        "spin-slow": "spin-slow 20s linear infinite",
+        "meter-fill": "meter-fill 2s ease-out forwards",
       },
     },
   },
