@@ -13,15 +13,16 @@ const SCENE_DURATIONS = {
   final: { start: 33, end: 44 },
 };
 
-const useAnimationTimer = () => {
+const useAnimationTimer = (totalDuration: number) => {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     const start = Date.now();
     const interval = setInterval(() => {
-      setElapsed((Date.now() - start) / 1000);
+      const raw = (Date.now() - start) / 1000;
+      setElapsed(raw % (totalDuration + 2)); // +2s pause before loop
     }, 50);
     return () => clearInterval(interval);
-  }, []);
+  }, [totalDuration]);
   return elapsed;
 };
 
