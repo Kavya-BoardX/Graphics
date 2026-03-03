@@ -13,15 +13,16 @@ const SCENE_DURATIONS = {
   final: { start: 33, end: 44 },
 };
 
-const useAnimationTimer = () => {
+const useAnimationTimer = (totalDuration: number) => {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     const start = Date.now();
     const interval = setInterval(() => {
-      setElapsed((Date.now() - start) / 1000);
+      const raw = (Date.now() - start) / 1000;
+      setElapsed(raw % (totalDuration + 2)); // +2s pause before loop
     }, 50);
     return () => clearInterval(interval);
-  }, []);
+  }, [totalDuration]);
   return elapsed;
 };
 
@@ -331,26 +332,11 @@ const ProgressBar = ({ elapsed, total }: { elapsed: number; total: number }) => 
 
 // ── Main Component ──
 const GovernanceAnimation = () => {
-  const elapsed = useAnimationTimer();
   const totalDuration = SCENE_DURATIONS.final.end;
-
-  // Restart logic
-  const [key, setKey] = useState(0);
-  const [showReplay, setShowReplay] = useState(false);
-
-  useEffect(() => {
-    if (elapsed >= totalDuration) {
-      setShowReplay(true);
-    }
-  }, [elapsed, totalDuration]);
-
-  const handleReplay = () => {
-    setShowReplay(false);
-    setKey(k => k + 1);
-  };
+  const elapsed = useAnimationTimer(totalDuration);
 
   return (
-    <div key={key} className="relative w-full h-screen overflow-hidden bg-background">
+    <div className="relative w-full h-screen overflow-hidden bg-background">
       <AnimatePresence mode="wait">
         {isActive(elapsed, "chaos") && <ChaosScene key="chaos" />}
         {isActive(elapsed, "engine") && <EngineScene key="engine" />}
@@ -359,23 +345,7 @@ const GovernanceAnimation = () => {
         {isActive(elapsed, "final") && <FinalScene key="final" />}
       </AnimatePresence>
 
-      {!showReplay && <ProgressBar elapsed={elapsed} total={totalDuration} />}
-
-      {/* Replay button */}
-      <AnimatePresence>
-        {showReplay && (
-          <motion.button
-            className="absolute bottom-10 left-1/2 -translate-x-1/2 z-50 px-6 py-2.5 rounded-full border border-primary/30 bg-primary/10 text-primary font-display text-sm tracking-wider cursor-pointer hover:bg-primary/20 transition-colors"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            onClick={handleReplay}
-          >
-            Replay
-          </motion.button>
-        )}
-      </AnimatePresence>
+      <ProgressBar elapsed={elapsed} total={totalDuration} />
     </div>
   );
 };
