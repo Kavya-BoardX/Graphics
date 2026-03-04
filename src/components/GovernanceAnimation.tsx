@@ -391,14 +391,7 @@ const FinalScene = () => (
       </motion.div>
       <motion.p className="text-xl md:text-2xl text-foreground/80 font-display tracking-wider mb-8"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5, duration: 0.8 }}>
-        The Governance Intelligence Platform
-      </motion.p>
-      <motion.div className="h-px w-32 mx-auto mb-8"
-        style={{ background: "linear-gradient(90deg, transparent, hsl(174 100% 42% / 0.5), transparent)" }}
-        initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 2, duration: 1 }} />
-      <motion.p className="text-2xl md:text-3xl text-foreground font-display font-medium"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.5, duration: 1 }}>
-        Lead with Clarity. Decide with Confidence.
+        Save Time. See Risks Clearly. Protect Yourself.
       </motion.p>
     </div>
   </motion.div>
