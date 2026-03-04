@@ -81,29 +81,6 @@ const ConvergingDoc = ({ delay, startX, startY, label }: { delay: number; startX
   </motion.div>
 );
 
-// ── Scene 0: Intro — BoardX logo + byline ──
-const IntroScene = () => (
-  <motion.div className="absolute inset-0 flex items-center justify-center" variants={fadeVariants} initial="hidden" animate="visible" exit="exit" transition={{ duration: 1.5 }}>
-    <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 50%, hsl(192 80% 8%) 0%, hsl(192 80% 4%) 100%)" }} />
-    <motion.div className="absolute inset-0"
-      style={{ background: "radial-gradient(ellipse at 50% 60%, hsl(174 100% 42% / 0.1) 0%, transparent 60%)" }}
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 2 }} />
-
-    <div className="relative z-10 text-center px-6">
-      <motion.div className="mx-auto mb-10"
-        initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3, duration: 1.2 }}>
-        <img src={boardxLogo} alt="BoardX" className="h-20 md:h-28 lg:h-36 mx-auto" style={{ filter: "drop-shadow(0 0 30px hsl(174 100% 42% / 0.5))" }} />
-      </motion.div>
-      <motion.div className="h-px w-40 mx-auto mb-8"
-        style={{ background: "linear-gradient(90deg, transparent, hsl(174 100% 42% / 0.5), transparent)" }}
-        initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.2, duration: 1 }} />
-      <motion.p className="text-xl md:text-2xl lg:text-3xl text-foreground/90 font-display tracking-wider"
-        initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8, duration: 1 }}>
-        See Clearly. Decide Confidently. Lead Strategically.
-      </motion.p>
-    </div>
-  </motion.div>
-);
 
 // ── Scene 1: Chaos — scattered files falling ──
 const ChaosScene = () => {
