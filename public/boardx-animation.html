@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BoardX — Governance Intelligence Platform™</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg: hsl(192,80%,5%);
+  --fg: hsl(180,20%,90%);
+  --card: hsl(192,60%,8%);
+  --primary: hsl(174,100%,42%);
+  --accent: hsl(24,95%,55%);
+  --destructive: hsl(0,84%,60%);
+  --muted-fg: hsl(192,15%,55%);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Inter',sans-serif}
+.display{font-family:'Space Grotesk','Inter',sans-serif}
+.stage{position:relative;width:100%;height:100vh;overflow:hidden}
+.scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.scene.active{opacity:1;pointer-events:auto}
+.scene-bg{position:absolute;inset:0;object-fit:cover}
+.overlay{position:absolute;inset:0}
+.z10{position:relative;z-index:10;text-align:center;padding:0 1.5rem}
+.text-glow{text-shadow:0 0 30px hsla(174,100%,42%,0.5)}
+.accent-glow{text-shadow:0 0 30px hsla(24,95%,55%,0.5)}
+
+/* Fade-up utility */
+.fade-up{opacity:0;transform:translateY(20px);transition:opacity 0.8s ease,transform 0.8s ease}
+.fade-up.show{opacity:1;transform:translateY(0)}
+
+/* Scattered docs */
+.scattered-doc{position:absolute;display:flex;flex-direction:column;align-items:center;opacity:0}
+.scattered-doc.animate{animation:fall 7s linear forwards}
+@keyframes fall{0%{transform:translateY(-120px);opacity:0}10%{opacity:0.9}80%{opacity:0.8}100%{transform:translateY(110vh);opacity:0}}
+.doc-card{width:64px;height:88px;border-radius:6px;border:1px solid hsla(174,100%,42%,0.4);background:hsla(192,60%,8%,0.6);backdrop-filter:blur(4px);padding:8px;box-shadow:0 4px 20px hsla(174,100%,42%,0.1)}
+.doc-line{height:3px;border-radius:2px;margin-bottom:5px}
+.doc-label{font-size:9px;color:var(--muted-fg);margin-top:4px;letter-spacing:0.05em}
+
+/* Converging docs */
+.conv-doc{position:absolute;display:flex;flex-direction:column;align-items:center;opacity:0}
+.conv-doc.animate{animation:converge 3s ease-in-out forwards}
+@keyframes converge{0%{opacity:0;transform:translate(0,0) scale(1)}30%{opacity:0.9}70%{opacity:0.9;transform:translate(var(--tx),var(--ty)) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0)}}
+.conv-card{width:56px;height:80px;border-radius:6px;border:1px solid hsla(174,100%,42%,0.5);background:hsla(192,60%,8%,0.7);backdrop-filter:blur(4px);padding:6px;box-shadow:0 4px 15px hsla(174,100%,42%,0.15)}
+
+/* Central glow */
+.central-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:256px;height:256px;border-radius:50%;border:2px solid hsla(174,100%,42%,0.6);box-shadow:0 0 100px hsla(174,100%,42%,0.35),inset 0 0 80px hsla(174,100%,42%,0.15);opacity:0;transition:opacity 1.5s ease,transform 1.5s ease}
+.central-glow.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.inner-glow{position:absolute;inset:48px;border-radius:50%;background:hsla(174,100%,42%,0.2);box-shadow:0 0 60px hsla(174,100%,42%,0.4);opacity:0;transition:opacity 2s ease 1.5s}
+.inner-glow.show{opacity:0.5}
+
+/* Particle */
+.particle{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--primary);box-shadow:0 0 6px hsla(174,100%,42%,0.6);opacity:0}
+.particle.animate{animation:particleIn 2.5s ease-in forwards}
+@keyframes particleIn{0%{opacity:0;transform:translate(0,0) scale(1)}20%{opacity:1}80%{opacity:1;transform:translate(var(--tx),var(--ty)) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0)}}
+
+/* Pills */
+.pill{display:inline-block;padding:8px 16px;border-radius:9999px;font-size:14px;opacity:0;transform:scale(0.8);transition:opacity 0.4s ease,transform 0.4s ease}
+.pill.show{opacity:1;transform:scale(1)}
+.pill-destructive{border:1px solid hsla(0,84%,60%,0.3);background:hsla(0,84%,60%,0.1)}
+.pill-primary{border:1px solid hsla(174,100%,42%,0.3);background:hsla(174,100%,42%,0.1)}
+
+/* Structuring cards */
+.struct-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:900px;margin:0 auto}
+@media(max-width:768px){.struct-grid{grid-template-columns:repeat(2,1fr)}}
+.struct-card{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.struct-card.show{opacity:1;transform:translateY(0)}
+.risk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:12px;width:176px;height:176px;border-radius:8px;border:1px solid hsla(174,100%,42%,0.3);background:var(--card);box-shadow:0 0 30px hsla(174,100%,42%,0.1)}
+.risk-cell{border-radius:3px}
+.kpi-card{width:176px;border-radius:8px;border:1px solid hsla(174,100%,42%,0.3);background:var(--card);padding:16px;box-shadow:0 0 30px hsla(174,100%,42%,0.1)}
+.kpi-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.compliance-ring{position:relative;width:160px;height:160px}
+.compliance-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.compliance-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:var(--primary)}
+.timeline-step{display:flex;align-items:center;gap:12px;margin-bottom:12px;opacity:0;transform:translateX(-10px);transition:opacity 0.4s ease,transform 0.4s ease}
+.timeline-step.show{opacity:1;transform:translateX(0)}
+.step-dot{width:12px;height:12px;border-radius:50%}
+.step-active{background:var(--primary);border:1px solid var(--primary);box-shadow:0 0 10px hsla(174,100%,42%,0.5)}
+.step-inactive{background:hsl(192,30%,12%);border:1px solid var(--muted-fg)}
+.neural-line{height:1px;max-width:400px;margin:40px auto 0;background:linear-gradient(90deg,transparent,hsla(174,100%,42%,0.5),transparent);transform:scaleX(0);transition:transform 1.5s ease}
+.neural-line.show{transform:scaleX(1)}
+
+/* Boardroom outcomes */
+.shield-glow{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 2s ease}
+.shield-glow.show{opacity:1}
+.shield-glow-inner{width:700px;height:700px;border-radius:50%;background:radial-gradient(ellipse,hsla(174,100%,42%,0.12) 0%,transparent 70%)}
+
+/* Final scene */
+.final-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,hsl(192,80%,8%) 0%,hsl(192,80%,5%) 100%)}
+.final-floor{position:absolute;bottom:0;left:0;right:0;height:50%;background:radial-gradient(ellipse at 50% 100%,hsla(174,100%,42%,0.15) 0%,transparent 60%);opacity:0;transition:opacity 2s ease 0.5s}
+.final-floor.show{opacity:1}
+.boardx-logo{height:120px;filter:drop-shadow(0 0 20px hsla(174,100%,42%,0.4));opacity:0;transform:scale(0.85);transition:opacity 1s ease,transform 1s ease}
+.boardx-logo.show{opacity:1;transform:scale(1)}
+
+/* Progress bar */
+.progress-bar{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:50;width:192px}
+.progress-track{height:2px;background:hsla(174,100%,42%,0.15);border-radius:9999px;overflow:hidden}
+.progress-fill{height:100%;background:hsla(174,100%,42%,0.6);border-radius:9999px;width:0%;transition:width 0.1s linear}
+
+/* Platform pill */
+.platform-pill{display:inline-block;padding:10px 24px;border-radius:9999px;border:1px solid hsla(174,100%,42%,0.4);background:hsla(174,100%,42%,0.1);color:var(--primary);font-size:14px;letter-spacing:0.15em;box-shadow:0 0 30px hsla(174,100%,42%,0.2);opacity:0;transform:scale(0.9);transition:opacity 0.6s ease,transform 0.6s ease}
+.platform-pill.show{opacity:1;transform:scale(1)}
+
+.separator{height:1px;width:160px;margin:0 auto 32px;background:linear-gradient(90deg,transparent,hsla(174,100%,42%,0.5),transparent);transform:scaleX(0);transition:transform 1s ease}
+.separator.show{transform:scaleX(1)}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- SCENE 1: Chaos -->
+  <div class="scene" id="scene-chaos">
+    <div class="overlay" style="background:linear-gradient(to bottom,hsla(192,80%,5%,0.7),hsla(192,80%,5%,0.3),hsla(192,80%,5%,0.7))"></div>
+    <div class="overlay" id="chaos-docs" style="overflow:hidden;pointer-events:none"></div>
+    <div class="z10">
+      <p class="display fade-up" id="c-sub" style="color:var(--accent);font-size:14px;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:16px">The Problem</p>
+      <h1 class="display fade-up" id="c-title" style="font-size:clamp(2.5rem,7vw,6rem);font-weight:700;margin-bottom:24px;line-height:1.1">
+        Governance Data is <span style="color:var(--accent)" class="accent-glow">Fragmented</span>
+      </h1>
+      <p class="fade-up" id="c-body" style="font-size:clamp(1rem,2vw,1.25rem);opacity:0.8;max-width:640px;margin:0 auto 32px">
+        Emails. Spreadsheets. Board packs. Risk registers. All disconnected. All manual. All risky.
+      </p>
+      <div id="c-pills" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px"></div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: Engine -->
+  <div class="scene" id="scene-engine">
+    <div class="overlay" style="background:linear-gradient(to bottom,hsla(192,80%,5%,0.6),transparent,hsla(192,80%,5%,0.7))"></div>
+    <div class="central-glow" id="eng-glow"><div class="inner-glow" id="eng-inner"></div></div>
+    <div class="overlay" id="eng-docs" style="overflow:hidden;pointer-events:none"></div>
+    <div class="overlay" id="eng-particles" style="overflow:hidden;pointer-events:none"></div>
+    <div class="z10">
+      <p class="display fade-up" id="e-sub" style="color:var(--accent);font-size:14px;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:16px">The Transformation</p>
+      <h2 class="display fade-up" id="e-title" style="font-size:clamp(2rem,6vw,5rem);font-weight:700;margin-bottom:16px">
+        Chaos Becomes <span style="color:var(--primary)" class="text-glow">Intelligence</span>
+      </h2>
+      <p class="fade-up" id="e-body" style="font-size:1.1rem;opacity:0.8;max-width:520px;margin:0 auto 24px">
+        Every document. Every data point. Pulled into a single, structured intelligence engine.
+      </p>
+      <div class="platform-pill display" id="e-pill">Governance Intelligence Platform™</div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: Structuring -->
+  <div class="scene" id="scene-structuring">
+    <div class="overlay" style="background:radial-gradient(ellipse at 50% 50%,hsla(192,80%,8%,0.5),var(--bg))"></div>
+    <div class="z10" style="width:100%;max-width:960px">
+      <div style="text-align:center;margin-bottom:40px">
+        <p class="display fade-up" id="s-sub" style="color:var(--accent);font-size:14px;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:12px">Intelligence Formation</p>
+        <h2 class="display fade-up" id="s-title" style="font-size:clamp(2rem,5vw,4rem);font-weight:700">
+          Data Becomes <span style="color:var(--primary)" class="text-glow">Insight</span>
+        </h2>
+      </div>
+      <div class="struct-grid" id="struct-grid">
+        <!-- Risk cube -->
+        <div class="struct-card" id="sc-risk" style="display:flex;flex-direction:column;align-items:center">
+          <div class="risk-grid" id="risk-grid"></div>
+          <p class="display" style="font-size:12px;opacity:0.7;margin-top:12px;letter-spacing:0.1em">Risk Visibility</p>
+        </div>
+        <!-- KPI -->
+        <div class="struct-card kpi-card" id="sc-kpi">
+          <p class="display" style="font-size:12px;opacity:0.7;letter-spacing:0.1em;margin-bottom:12px">Strategic Performance</p>
+          <div class="kpi-row"><span style="opacity:0.6">Revenue</span><span style="color:var(--primary);font-weight:600">↑ +12.4%</span></div>
+          <div class="kpi-row"><span style="opacity:0.6">Risk</span><span style="color:var(--accent);font-weight:600">↓ -8.2%</span></div>
+          <div class="kpi-row"><span style="opacity:0.6">Alignment</span><span style="color:var(--primary);font-weight:600">↑ 92%</span></div>
+        </div>
+        <!-- Compliance -->
+        <div class="struct-card" id="sc-comp" style="display:flex;flex-direction:column;align-items:center">
+          <div class="compliance-ring">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" fill="none" stroke="hsl(192,30%,18%)" stroke-width="5"/>
+              <circle id="comp-circle" cx="50" cy="50" r="45" fill="none" stroke="hsl(174,100%,42%)" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="283" stroke-dashoffset="283" style="filter:drop-shadow(0 0 10px hsla(174,100%,42%,0.6));transition:stroke-dashoffset 2s ease"/>
+            </svg>
+            <div class="compliance-val display text-glow">94%</div>
+          </div>
+          <p class="display" style="font-size:12px;opacity:0.7;margin-top:12px;letter-spacing:0.1em">Compliance Assurance</p>
+        </div>
+        <!-- Timeline -->
+        <div class="struct-card" id="sc-timeline" style="display:flex;flex-direction:column;align-items:center">
+          <p class="display" style="font-size:12px;opacity:0.7;letter-spacing:0.1em;margin-bottom:16px">Decision Accountability</p>
+          <div id="timeline-steps" style="width:100%"></div>
+        </div>
+      </div>
+      <div class="neural-line" id="neural-line"></div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: Boardroom -->
+  <div class="scene" id="scene-boardroom">
+    <div class="overlay" style="background:linear-gradient(to bottom,hsla(192,80%,5%,0.5),hsla(192,80%,5%,0.2),hsla(192,80%,5%,0.6))"></div>
+    <div class="shield-glow" id="br-glow"><div class="shield-glow-inner"></div></div>
+    <div class="z10">
+      <p class="display fade-up" id="br-sub" style="color:var(--accent);font-size:14px;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:16px">Board-Level Outcome</p>
+      <h2 class="display fade-up" id="br-title" style="font-size:clamp(2rem,6vw,5rem);font-weight:700;margin-bottom:32px">
+        See Clearly. Decide Confidently. <span style="color:var(--accent)" class="accent-glow">Lead Strategically.</span>
+      </h2>
+      <div id="br-pills" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:32px"></div>
+      <p class="display fade-up" id="br-tagline" style="opacity:0.7;font-style:italic">Evidence. Oversight. Accountability.</p>
+    </div>
+  </div>
+
+  <!-- SCENE 5: Final -->
+  <div class="scene" id="scene-final">
+    <div class="final-bg"></div>
+    <div class="final-floor" id="final-floor"></div>
+    <div class="z10">
+      <div style="margin-bottom:24px">
+        <svg class="boardx-logo" id="boardx-logo" viewBox="0 0 406 92" xmlns="http://www.w3.org/2000/svg">
+          <g><g>
+            <path d="M75.74 72.849 L75.74 26.276 64.927 30.823 64.927 81.36 C69 79.115 72.604 76.276 75.74 72.849 M48.683 86.01 C52.464 85.749 56.068 85 59.495 83.76 L59.495 33.125 48.683 37.672 Z M27.01 81.36 L27.01 46.823 16.193 51.369 16.193 72.849 C19.297 76.307 22.902 79.145 27.01 81.36 M43.251 39.973 L43.251 86.01 C39.469 85.749 35.864 85 32.437 83.76 L32.437 44.521 Z" fill="#e6822b"/>
+            <path d="M86.109 45.99 C86.079 51.568 85.016 56.771 82.927 61.593 80.875 66.421 78.005 70.661 74.317 74.317 70.667 78 66.421 80.869 61.593 82.927 56.74 85.016 51.536 86.073 45.99 86.109 40.412 86.073 35.208 85.016 30.385 82.927 25.557 80.869 21.297 78 17.615 74.317 13.959 70.661 11.093 66.421 9 61.593 6.948 56.74 5.907 51.536 5.869 45.99 5.907 40.412 6.964 35.208 9.052 30.385 11.109 25.557 13.959 21.297 17.615 17.615 21.297 13.959 25.557 11.088 30.385 9 35.208 6.948 40.412 5.907 45.99 5.869 51.14 5.907 55.969 6.803 60.473 8.563 65.005 10.355 69.068 12.849 72.656 16.047 L23.88 36.593 23.88 25.052 16.193 25.052 16.193 47.161 77.593 21.333 C80.271 24.755 82.36 28.557 83.86 32.729 85.323 36.907 86.079 41.328 86.109 45.99 M86.745 17.469 L89.041 22.995 100.396 8.021 81.755 5.677 84.104 11.203 78.573 13.552 C74.364 9.312 69.473 6 63.896 3.62 58.349 1.24 52.385 0.036 45.99 0 39.598 0.036 33.631 1.24 28.083 3.62 22.573 6 17.714 9.297 13.505 13.505 9.297 17.677 6 22.541 3.62 28.083 1.24 33.631 0.036 39.593 0 45.99 0.036 52.385 1.24 58.333 3.62 63.849 6 69.396 9.297 74.265 13.505 78.473 17.677 82.683 22.541 85.979 28.083 88.36 33.631 90.74 39.598 91.943 45.99 91.979 52.385 91.943 58.333 90.74 63.849 88.36 69.396 85.979 74.271 82.683 78.473 78.473 82.683 74.265 85.979 69.396 88.36 63.849 90.708 58.303 91.917 52.349 91.979 45.99 91.948 40.932 91.167 36.125 89.631 31.557 88.098 26.99 85.948 22.803 83.172 18.979 Z" fill="#fafafa"/>
+            <path d="M117.693 70.364 L123.402 70.364 123.402 23.864 117.693 23.864 117.693 16.907 144.776 16.99 C147.203 16.99 149.489 17.448 151.631 18.364 153.781 19.281 155.651 20.527 157.235 22.093 158.828 23.667 160.079 25.527 160.984 27.677 161.901 29.817 162.36 32.125 162.36 34.593 162.36 37.151 161.64 39.49 160.213 41.615 158.781 43.729 156.745 45.421 154.109 46.697 155.401 47.396 156.573 48.197 157.631 49.115 158.697 50.021 159.599 51.01 160.339 52.093 161.073 53.177 161.64 54.333 162.047 55.552 162.464 56.776 162.672 58.021 162.672 59.281 162.672 61.797 162.213 64.145 161.297 66.323 160.391 68.49 159.14 70.385 157.547 72.01 155.964 73.625 154.099 74.896 151.964 75.823 149.839 76.74 147.557 77.197 145.131 77.197 L117.693 77.197 Z M131.193 50.427 L131.193 70.364 145.213 70.364 C146.473 70.364 147.651 70.052 148.735 69.427 149.817 68.792 150.765 67.964 151.588 66.948 152.421 65.921 153.068 64.76 153.527 63.469 153.984 62.167 154.213 60.839 154.213 59.49 154.213 58.323 153.973 57.197 153.505 56.115 153.031 55.031 152.385 54.068 151.568 53.219 150.76 52.375 149.807 51.697 148.713 51.197 147.615 50.688 146.448 50.427 145.213 50.427 Z M131.193 23.864 L131.193 43.51 144.839 43.51 C146.115 43.51 147.303 43.26 148.401 42.76 149.495 42.26 150.448 41.588 151.255 40.74 152.057 39.896 152.697 38.917 153.172 37.803 153.656 36.693 153.901 35.541 153.901 34.344 153.901 33.052 153.656 31.781 153.172 30.531 152.697 29.271 152.052 28.151 151.235 27.177 150.412 26.193 149.453 25.396 148.36 24.781 147.26 24.172 146.088 23.864 144.839 23.864 Z M169.115 56.636 C169.14 53.375 169.661 50.407 170.677 47.74 171.703 45.063 173.125 42.76 174.948 40.844 176.781 38.927 178.953 37.459 181.469 36.427 183.979 35.385 186.745 34.864 189.76 34.864 192.803 34.864 195.584 35.385 198.115 36.427 200.656 37.459 202.823 38.917 204.615 40.803 206.416 42.693 207.823 44.979 208.823 47.656 209.833 50.323 210.344 53.292 210.344 56.552 210.344 59.749 209.833 62.693 208.823 65.385 207.823 68.068 206.416 70.38 204.615 72.323 202.823 74.255 200.656 75.755 198.115 76.823 195.584 77.891 192.803 78.427 189.76 78.427 186.661 78.427 183.855 77.896 181.344 76.844 178.828 75.792 176.667 74.303 174.864 72.385 173.073 70.459 171.667 68.156 170.656 65.49 169.656 62.812 169.14 59.86 169.115 56.636 Z M176.927 56.636 C176.927 58.984 177.265 61.115 177.948 63.031 178.625 64.937 179.552 66.552 180.719 67.885 181.896 69.219 183.26 70.255 184.803 70.99 186.355 71.714 188.011 72.073 189.76 72.073 191.593 72.073 193.292 71.719 194.864 71.01 196.448 70.292 197.812 69.26 198.969 67.927 200.136 66.593 201.052 64.979 201.719 63.073 202.385 61.156 202.719 59.01 202.719 56.636 202.719 54.136 202.385 51.921 201.719 49.99 201.052 48.063 200.14 46.448 198.989 45.156 197.833 43.855 196.469 42.875 194.885 42.219 193.303 41.552 191.593 41.219 189.76 41.219 188.011 41.219 186.355 41.552 184.803 42.219 183.26 42.875 181.896 43.855 180.719 45.156 179.552 46.448 178.625 48.063 177.948 49.99 177.265 51.921 176.927 54.136 176.927 56.636 Z" fill="#fafafa"/>
+            <path d="M242.473 73.385 C240.901 74.844 239.167 76.041 237.265 76.969 235.375 77.885 233.229 78.344 230.828 78.344 228.812 78.344 226.964 78.021 225.287 77.385 223.604 76.76 222.151 75.902 220.932 74.803 219.724 73.708 218.776 72.427 218.099 70.969 217.416 69.51 217.079 67.964 217.079 66.323 217.079 64.573 217.333 63.027 217.849 61.677 218.375 60.317 219.068 59.145 219.932 58.156 220.792 57.156 221.797 56.323 222.953 55.656 224.104 54.979 225.307 54.437 226.557 54.031 227.817 53.615 229.104 53.323 230.412 53.156 231.713 52.979 232.964 52.885 234.161 52.885 236.063 52.885 237.661 52.948 238.953 53.073 240.255 53.197 241.437 53.364 242.495 53.573 L242.536 50.197 C242.536 48.74 242.317 47.479 241.891 46.407 241.473 45.323 240.88 44.437 240.12 43.74 239.355 43.031 238.432 42.51 237.349 42.177 236.276 41.833 235.083 41.656 233.765 41.656 232.516 41.656 231.317 41.749 230.183 41.927 229.057 42.093 227.995 42.317 226.995 42.593 226.005 42.875 225.088 43.193 224.245 43.552 223.412 43.902 222.708 44.276 222.14 44.677 L219.703 39.552 C220.688 38.917 221.765 38.323 222.932 37.781 224.099 37.24 225.317 36.781 226.599 36.407 227.875 36.021 229.183 35.714 230.516 35.49 231.86 35.255 233.183 35.136 234.473 35.136 236.86 35.136 239.005 35.421 240.912 35.99 242.812 36.563 244.421 37.443 245.745 38.636 247.079 39.833 248.099 41.355 248.807 43.197 249.527 45.031 249.891 47.235 249.891 49.803 L249.849 70.364 254.412 70.364 254.412 77.197 242.473 77.197 Z M232.453 72.156 C233.437 72.156 234.416 72.041 235.391 71.803 236.375 71.568 237.307 71.24 238.183 70.823 239.057 70.407 239.86 69.927 240.599 69.385 241.333 68.844 241.959 68.281 242.473 67.697 L242.495 58.407 233.932 58.407 C232.5 58.407 231.193 58.568 230.016 58.885 228.833 59.208 227.812 59.672 226.953 60.281 226.088 60.896 225.421 61.651 224.953 62.552 224.479 63.443 224.245 64.469 224.245 65.636 224.245 66.719 224.437 67.672 224.828 68.49 225.229 69.297 225.792 69.969 226.516 70.51 227.251 71.052 228.12 71.464 229.12 71.74 230.12 72.021 231.229 72.156 232.453 72.156 Z" fill="#fafafa"/>
+            <path d="M292.349 44.76 L284.807 44.76 284.807 42.219 C283.932 42.219 283.036 42.385 282.12 42.719 281.203 43.041 280.349 43.541 279.557 44.219 278.765 44.885 278.068 45.749 277.473 46.803 276.875 47.844 276.443 49.083 276.183 50.51 L276.183 70.364 283.161 70.364 283.161 77.197 262.765 77.197 262.765 70.364 268.432 70.364 268.473 42.885 262.765 42.885 262.765 36.052 275.912 36.052 275.912 41.74 C276.38 40.896 276.917 40.109 277.516 39.385 278.109 38.651 278.771 38.01 279.495 37.469 280.229 36.927 281.036 36.505 281.912 36.197 282.797 35.896 283.765 35.74 284.807 35.74 L288.683 35.74 C289.901 35.74 291.125 35.771 292.349 35.823 Z" fill="#fafafa"/>
+            <path d="M325.14 15.407 L338.14 15.407 338.14 70.364 344.161 70.364 344.161 77.197 330.745 77.197 330.745 73.823 C329.421 75.172 327.891 76.229 326.14 76.99 324.391 77.74 322.401 78.115 320.183 78.115 317.401 78.115 314.812 77.636 312.412 76.677 310.021 75.708 307.943 74.292 306.183 72.427 304.416 70.552 303.036 68.26 302.036 65.552 301.047 62.833 300.557 59.719 300.557 56.219 300.557 53.052 301.036 50.167 301.995 47.552 302.953 44.943 304.297 42.719 306.036 40.885 307.787 39.041 309.891 37.609 312.349 36.593 314.817 35.568 317.563 35.052 320.579 35.052 322.563 35.052 324.375 35.276 326.016 35.719 327.651 36.151 329.229 36.917 330.745 38.01 L330.745 22.24 325.14 22.24 Z M321.14 71.677 C323.333 71.677 325.172 71.36 326.661 70.719 328.145 70.068 329.505 69.088 330.745 67.781 L330.745 44.76 C329.421 43.651 327.901 42.844 326.183 42.344 324.459 41.833 322.693 41.573 320.891 41.573 319.151 41.573 317.516 41.902 315.973 42.552 314.432 43.193 313.083 44.136 311.932 45.385 310.792 46.636 309.891 48.167 309.224 49.969 308.557 51.76 308.224 53.823 308.224 56.156 308.224 58.697 308.541 60.937 309.183 62.864 309.817 64.797 310.708 66.421 311.849 67.74 312.984 69.047 314.349 70.031 315.932 70.697 317.516 71.355 319.251 71.677 321.14 71.677 Z" fill="#fafafa"/>
+            <path d="M385 16.99 L404.541 16.99 404.541 23.864 400.083 23.864 383.812 46.469 400.812 70.364 404.541 70.364 404.541 77.197 385 77.197 385 70.364 392.355 70.364 379.479 52.448 366.541 70.364 373.563 70.364 373.563 77.197 354.021 77.197 354.021 70.364 357.959 70.364 375.104 46.427 358.917 23.864 354.021 23.864 354.021 16.99 373.563 16.99 373.563 23.864 367.771 23.864 379.479 40.344 391.312 23.864 385 23.864 Z" fill="#fafafa"/>
+          </g></g>
+        </svg>
+      </div>
+      <p class="display fade-up" id="f-byline" style="font-size:clamp(1.1rem,2.5vw,1.5rem);opacity:0.8;letter-spacing:0.1em;margin-bottom:32px">
+        Save Time. See Risks Clearly. Protect Yourself.
+      </p>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-bar"><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div>
+</div>
+
+<script>
+const SCENES = [
+  { id:'chaos',      start:0,  end:8  },
+  { id:'engine',     start:8,  end:17 },
+  { id:'structuring',start:17, end:27 },
+  { id:'boardroom',  start:27, end:35 },
+  { id:'final',      start:35, end:44 },
+];
+const TOTAL = 44;
+let startTime = Date.now();
+let lastScene = null;
+
+// Build chaos docs
+const chaosDocsData = [
+  {x:-280,delay:0,label:'Emails',rotate:-12},{x:-140,delay:0.5,label:'Spreadsheets',rotate:8},
+  {x:0,delay:0.2,label:'Board Packs',rotate:-5},{x:140,delay:0.8,label:'Risk Registers',rotate:15},
+  {x:280,delay:0.4,label:'KPI Reports',rotate:-8},{x:-200,delay:1.2,label:'Minutes',rotate:10},
+  {x:80,delay:1,label:'Policies',rotate:-14},{x:220,delay:1.4,label:'Compliance',rotate:6}
+];
+const chaosContainer = document.getElementById('chaos-docs');
+chaosDocsData.forEach(d => {
+  const el = document.createElement('div');
+  el.className = 'scattered-doc';
+  el.style.left = `calc(50% + ${d.x}px)`;
+  el.style.animationDelay = d.delay + 's';
+  el.style.transform = `rotate(${d.rotate}deg)`;
+  el.innerHTML = `<div class="doc-card"><div class="doc-line" style="background:hsla(174,100%,42%,0.4);width:75%"></div><div class="doc-line" style="background:hsla(174,100%,42%,0.25);width:50%"></div><div class="doc-line" style="background:hsla(174,100%,42%,0.25);width:66%"></div><div class="doc-line" style="background:hsla(174,100%,42%,0.2);width:50%"></div><div class="doc-line" style="background:hsla(174,100%,42%,0.15);width:75%"></div></div><span class="doc-label">${d.label}</span>`;
+  chaosContainer.appendChild(el);
+});
+
+// Chaos pills
+const chaosPills = ['Version confusion','Siloed risk data','No single source of truth','Manual reporting'];
+const cPillsEl = document.getElementById('c-pills');
+chaosPills.forEach((t,i) => {
+  const s = document.createElement('span');
+  s.className = 'pill pill-destructive';
+  s.textContent = t;
+  s.dataset.delay = (2.5 + i*0.2).toString();
+  cPillsEl.appendChild(s);
+});
+
+// Engine converging docs
+const engDocsData = [
+  {sx:-350,sy:-200,delay:0.5,label:'Emails'},{sx:350,sy:-150,delay:0.8,label:'Spreadsheets'},
+  {sx:-300,sy:200,delay:1,label:'Board Packs'},{sx:300,sy:180,delay:1.2,label:'Risk Data'},
+  {sx:-200,sy:-280,delay:1.4,label:'Minutes'},{sx:200,sy:280,delay:1.6,label:'KPIs'},
+  {sx:-400,sy:0,delay:0.6,label:'Policies'},{sx:400,sy:50,delay:1.1,label:'Compliance'}
+];
+const engDocsEl = document.getElementById('eng-docs');
+engDocsData.forEach(d => {
+  const el = document.createElement('div');
+  el.className = 'conv-doc';
+  el.style.left = `calc(50% + ${d.sx}px)`;
+  el.style.top = `calc(50% + ${d.sy}px)`;
+  el.style.setProperty('--tx', -d.sx + 'px');
+  el.style.setProperty('--ty', -d.sy + 'px');
+  el.style.animationDelay = d.delay + 's';
+  el.innerHTML = `<div class="conv-card"><div class="doc-line" style="background:hsla(174,100%,42%,0.4);width:75%;height:2px"></div><div class="doc-line" style="background:hsla(174,100%,42%,0.25);width:50%;height:2px"></div><div class="doc-line" style="background:hsla(174,100%,42%,0.25);width:66%;height:2px"></div></div><span class="doc-label">${d.label}</span>`;
+  engDocsEl.appendChild(el);
+});
+
+// Engine particles
+const engParticles = document.getElementById('eng-particles');
+for(let i=0;i<20;i++){
+  const angle = (i/20)*Math.PI*2;
+  const radius = 300 + Math.random()*150;
+  const sx = Math.cos(angle)*radius;
+  const sy = Math.sin(angle)*radius;
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = `calc(50% + ${sx}px)`;
+  p.style.top = `calc(50% + ${sy}px)`;
+  p.style.setProperty('--tx', -sx + 'px');
+  p.style.setProperty('--ty', -sy + 'px');
+  p.style.animationDelay = (2 + i*0.15) + 's';
+  engParticles.appendChild(p);
+}
+
+// Risk grid
+const riskGrid = document.getElementById('risk-grid');
+for(let i=0;i<25;i++){
+  const r = Math.random();
+  const c = r>0.7?'hsla(0,84%,60%,0.7)':r>0.4?'hsla(24,95%,55%,0.6)':'hsla(174,100%,42%,0.5)';
+  const cell = document.createElement('div');
+  cell.className = 'risk-cell';
+  cell.style.background = c;
+  riskGrid.appendChild(cell);
+}
+
+// Timeline steps
+const timelineEl = document.getElementById('timeline-steps');
+['Proposed','Reviewed','Approved','Enacted'].forEach((s,i) => {
+  const d = document.createElement('div');
+  d.className = 'timeline-step';
+  d.dataset.delay = (2.3 + i*0.3).toString();
+  d.innerHTML = `<div class="step-dot ${i<=2?'step-active':'step-inactive'}"></div><span style="font-size:12px;opacity:0.7">${s}</span>`;
+  timelineEl.appendChild(d);
+});
+
+// Boardroom pills
+const brOutcomes = ['Save Time','Gain Strategic Clarity','See Risk in Minutes','Protect Directors','Protect the Organisation'];
+const brPillsEl = document.getElementById('br-pills');
+brOutcomes.forEach((t,i) => {
+  const d = document.createElement('div');
+  d.className = 'pill pill-primary display';
+  d.style.fontSize = '14px';
+  d.textContent = t;
+  d.dataset.delay = (1.5 + i*0.25).toString();
+  brPillsEl.appendChild(d);
+});
+
+function activateScene(sceneId, sceneElapsed) {
+  const el = document.getElementById('scene-' + sceneId);
+  if (!el) return;
+
+  // Fade-ups
+  el.querySelectorAll('.fade-up').forEach((f, i) => {
+    const delays = [0.5, 0.8, 1.5, 3.5];
+    const d = delays[i] || 0.5;
+    if (sceneElapsed >= d) f.classList.add('show');
+  });
+
+  // Pills
+  el.querySelectorAll('.pill').forEach(p => {
+    const d = parseFloat(p.dataset.delay || '0');
+    if (sceneElapsed >= d) p.classList.add('show');
+  });
+
+  if (sceneId === 'chaos') {
+    el.querySelectorAll('.scattered-doc').forEach(d => d.classList.add('animate'));
+  }
+  if (sceneId === 'engine') {
+    if (sceneElapsed >= 0.3) { document.getElementById('eng-glow').classList.add('show'); }
+    if (sceneElapsed >= 1.5) { document.getElementById('eng-inner').classList.add('show'); }
+    el.querySelectorAll('.conv-doc').forEach(d => d.classList.add('animate'));
+    el.querySelectorAll('.particle').forEach(d => d.classList.add('animate'));
+    const pill = document.getElementById('e-pill');
+    if (sceneElapsed >= 3) pill.classList.add('show');
+  }
+  if (sceneId === 'structuring') {
+    const cards = ['sc-risk','sc-kpi','sc-comp','sc-timeline'];
+    const delays = [0.8, 1.2, 1.6, 2];
+    cards.forEach((id, i) => {
+      if (sceneElapsed >= delays[i]) document.getElementById(id).classList.add('show');
+    });
+    if (sceneElapsed >= 2) document.getElementById('comp-circle').style.strokeDashoffset = '17';
+    el.querySelectorAll('.timeline-step').forEach(s => {
+      const d = parseFloat(s.dataset.delay || '0');
+      if (sceneElapsed >= d) s.classList.add('show');
+    });
+    if (sceneElapsed >= 3.5) document.getElementById('neural-line').classList.add('show');
+  }
+  if (sceneId === 'boardroom') {
+    if (sceneElapsed >= 1.5) document.getElementById('br-glow').classList.add('show');
+  }
+  if (sceneId === 'final') {
+    if (sceneElapsed >= 0.5) { document.getElementById('final-floor').classList.add('show'); document.getElementById('boardx-logo').classList.add('show'); }
+  }
+}
+
+function resetScene(sceneId) {
+  const el = document.getElementById('scene-' + sceneId);
+  if (!el) return;
+  el.querySelectorAll('.fade-up').forEach(f => f.classList.remove('show'));
+  el.querySelectorAll('.pill').forEach(p => p.classList.remove('show'));
+  el.querySelectorAll('.scattered-doc').forEach(d => { d.classList.remove('animate'); void d.offsetWidth; });
+  el.querySelectorAll('.conv-doc').forEach(d => { d.classList.remove('animate'); void d.offsetWidth; });
+  el.querySelectorAll('.particle').forEach(d => { d.classList.remove('animate'); void d.offsetWidth; });
+  el.querySelectorAll('.timeline-step').forEach(s => s.classList.remove('show'));
+  const glow = document.getElementById('eng-glow'); if(glow) glow.classList.remove('show');
+  const inner = document.getElementById('eng-inner'); if(inner) inner.classList.remove('show');
+  const pill = document.getElementById('e-pill'); if(pill) pill.classList.remove('show');
+  const comp = document.getElementById('comp-circle'); if(comp) comp.style.strokeDashoffset = '283';
+  const neural = document.getElementById('neural-line'); if(neural) neural.classList.remove('show');
+  const brGlow = document.getElementById('br-glow'); if(brGlow) brGlow.classList.remove('show');
+  const ff = document.getElementById('final-floor'); if(ff) ff.classList.remove('show');
+  const logo = document.getElementById('boardx-logo'); if(logo) logo.classList.remove('show');
+  ['sc-risk','sc-kpi','sc-comp','sc-timeline'].forEach(id => {
+    const c = document.getElementById(id); if(c) c.classList.remove('show');
+  });
+}
+
+function tick() {
+  const elapsed = ((Date.now() - startTime) / 1000) % (TOTAL + 2);
+  const progressEl = document.getElementById('progress-fill');
+  progressEl.style.width = Math.min((elapsed / TOTAL) * 100, 100) + '%';
+
+  let currentScene = null;
+  for (const s of SCENES) {
+    if (elapsed >= s.start && elapsed < s.end) { currentScene = s; break; }
+  }
+
+  if (currentScene && currentScene.id !== lastScene) {
+    // Deactivate all
+    SCENES.forEach(s => {
+      document.getElementById('scene-' + s.id).classList.remove('active');
+      resetScene(s.id);
+    });
+    document.getElementById('scene-' + currentScene.id).classList.add('active');
+    lastScene = currentScene.id;
+  }
+
+  if (currentScene) {
+    const sceneElapsed = elapsed - currentScene.start;
+    activateScene(currentScene.id, sceneElapsed);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
