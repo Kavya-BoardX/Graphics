@@ -219,7 +219,7 @@ const EngineScene = () => {
         <motion.div className="inline-block px-6 py-2.5 rounded-full border border-primary/40 bg-primary/10 text-primary font-display text-sm tracking-widest"
           initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 3, duration: 0.6 }}
           style={{ boxShadow: "0 0 30px hsl(174 100% 42% / 0.2)" }}>
-          Governance Intelligence Platform
+          Governance Intelligence Platform™
         </motion.div>
       </div>
     </motion.div>
