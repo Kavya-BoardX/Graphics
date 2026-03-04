@@ -331,7 +331,7 @@ const BoardroomScene = () => {
         </motion.p>
         <motion.h2 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold mb-8"
           initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.8 }}>
-          See Clearly. Decide Confidently. <span className="text-primary text-glow">Lead Strategically.</span>
+          See Clearly. Decide Confidently. <span className="text-accent" style={{ textShadow: "0 0 30px hsl(24 95% 55% / 0.5)" }}>Lead Strategically.</span>
         </motion.h2>
         <div className="flex flex-wrap justify-center gap-3 mb-8">
           {outcomes.map((text, i) => (
