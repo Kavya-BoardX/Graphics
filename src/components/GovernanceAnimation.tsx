@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import chaosImg from "@/assets/chaos-data.jpg";
 import engineImg from "@/assets/intelligence-engine.jpg";
 import boardroomImg from "@/assets/boardroom.jpg";
+import boardxLogo from "@/assets/boardx-logo.svg";
 
 // Scene timing (seconds from start) — non-overlapping
 const SCENE_DURATIONS = {
