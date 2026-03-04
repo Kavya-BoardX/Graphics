@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import chaosImg from "@/assets/chaos-data.jpg";
 import engineImg from "@/assets/intelligence-engine.jpg";
 import boardroomImg from "@/assets/boardroom.jpg";
+import boardxLogo from "@/assets/boardx-logo.svg";
 
 // Scene timing (seconds from start) — non-overlapping
 const SCENE_DURATIONS = {
@@ -376,10 +377,10 @@ const FinalScene = () => (
         </svg>
       </motion.div>
 
-      <motion.h2 className="text-6xl md:text-8xl lg:text-9xl font-display font-bold text-glow text-primary mb-4"
+      <motion.div className="mb-6"
         initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8 }}>
-        BoardX
-      </motion.h2>
+        <img src={boardxLogo} alt="BoardX" className="h-16 md:h-24 lg:h-28 mx-auto" style={{ filter: "drop-shadow(0 0 20px hsl(174 100% 42% / 0.4))" }} />
+      </motion.div>
       <motion.p className="text-xl md:text-2xl text-foreground/80 font-display tracking-wider mb-8"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5, duration: 0.8 }}>
         The Governance Intelligence Platform
