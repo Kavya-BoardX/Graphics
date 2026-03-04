@@ -139,7 +139,7 @@ const ChaosScene = () => {
         <motion.h1 className="text-5xl md:text-7xl lg:text-8xl font-display font-bold mb-6 leading-tight"
           initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.8 }}>
           Governance Data is{" "}
-          <span className="text-destructive" style={{ textShadow: "0 0 30px hsl(0 84% 60% / 0.5)" }}>Fragmented</span>
+          <span className="text-accent" style={{ textShadow: "0 0 30px hsl(24 95% 55% / 0.5)" }}>Fragmented</span>
         </motion.h1>
         <motion.p className="text-lg md:text-xl text-foreground/80 max-w-2xl mx-auto mb-8"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5, duration: 0.8 }}>
