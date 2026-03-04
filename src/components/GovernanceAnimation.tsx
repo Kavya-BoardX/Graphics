@@ -414,6 +414,7 @@ const GovernanceAnimation = () => {
   return (
     <div className="relative w-full h-screen overflow-hidden bg-background">
       <AnimatePresence mode="wait">
+        {isActive(elapsed, "intro") && <IntroScene key="intro" />}
         {isActive(elapsed, "chaos") && <ChaosScene key="chaos" />}
         {isActive(elapsed, "engine") && <EngineScene key="engine" />}
         {isActive(elapsed, "structuring") && <StructuringScene key="structuring" />}
