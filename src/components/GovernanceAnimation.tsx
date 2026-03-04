@@ -7,11 +7,12 @@ import boardxLogo from "@/assets/boardx-logo.svg";
 
 // Scene timing (seconds from start) — non-overlapping
 const SCENE_DURATIONS = {
-  chaos: { start: 0, end: 8 },
-  engine: { start: 8, end: 17 },
-  structuring: { start: 17, end: 27 },
-  boardroom: { start: 27, end: 35 },
-  final: { start: 35, end: 44 },
+  intro: { start: 0, end: 7 },
+  chaos: { start: 7, end: 15 },
+  engine: { start: 15, end: 24 },
+  structuring: { start: 24, end: 34 },
+  boardroom: { start: 34, end: 42 },
+  final: { start: 42, end: 51 },
 };
 
 const useAnimationTimer = (totalDuration: number) => {
