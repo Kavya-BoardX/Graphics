@@ -385,26 +385,9 @@ const FinalScene = () => (
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 2 }} />
 
     <div className="relative z-10 text-center px-6">
-      {/* Shield icon */}
-      <motion.div className="mx-auto mb-8 w-24 h-24"
-        initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.5, duration: 1 }}>
-        <svg viewBox="0 0 80 80" className="w-full h-full">
-          <defs>
-            <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="hsl(174 100% 42%)" />
-              <stop offset="100%" stopColor="hsl(174 100% 42% / 0.3)" />
-            </linearGradient>
-          </defs>
-          <path d="M40 8 L68 22 L68 42 C68 58 54 70 40 74 C26 70 12 58 12 42 L12 22 Z"
-            fill="none" stroke="url(#sg)" strokeWidth="2" style={{ filter: "drop-shadow(0 0 15px hsl(174 100% 42% / 0.5))" }} />
-          <path d="M40 18 L58 28 L58 42 C58 53 49 62 40 65 C31 62 22 53 22 42 L22 28 Z"
-            fill="hsl(174 100% 42% / 0.1)" stroke="hsl(174 100% 42% / 0.3)" strokeWidth="1" />
-        </svg>
-      </motion.div>
-
       <motion.div className="mb-6"
-        initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8 }}>
-        <img src={boardxLogo} alt="BoardX" className="h-16 md:h-24 lg:h-28 mx-auto" style={{ filter: "drop-shadow(0 0 20px hsl(174 100% 42% / 0.4))" }} />
+        initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.5, duration: 1 }}>
+        <img src={boardxLogo} alt="BoardX" className="h-20 md:h-28 lg:h-36 mx-auto" style={{ filter: "drop-shadow(0 0 20px hsl(174 100% 42% / 0.4))" }} />
       </motion.div>
       <motion.p className="text-xl md:text-2xl text-foreground/80 font-display tracking-wider mb-8"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5, duration: 0.8 }}>
